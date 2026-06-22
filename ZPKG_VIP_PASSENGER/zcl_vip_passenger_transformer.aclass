@@ -1,0 +1,67 @@
+CLASS zcl_vip_passenger_transformer DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+
+    INTERFACES if_oo_adt_classrun .
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+
+CLASS zcl_vip_passenger_transformer IMPLEMENTATION.
+
+
+   METHOD if_oo_adt_classrun~main.
+
+    TYPES: BEGIN OF ty_passenger,
+             name             TYPE zde_passenger_name,
+             miles_flown      TYPE zde_miles_flown,
+             membership_level TYPE zde_member_level,
+           END OF ty_passenger.
+
+    TYPES: BEGIN OF ty_vip,
+             name             TYPE zde_passenger_name,
+             miles_flown      TYPE zde_miles_flown,
+             membership_level TYPE zde_member_level,
+             reward_status    TYPE zde_reward_status,
+           END OF ty_vip.
+
+    DATA:
+      lt_passengers TYPE STANDARD TABLE OF ty_passenger,
+      lt_vip_list   TYPE STANDARD TABLE OF ty_vip.
+
+    "Source data
+    lt_passengers = VALUE #(
+      ( name = 'John Smith'   miles_flown = 75000 membership_level = 'PREMIUM' )
+      ( name = 'Emma Davis'   miles_flown = 25000 membership_level = 'STANDARD' )
+      ( name = 'Michael Lee'  miles_flown = 5000  membership_level = 'BASIC' )
+      ( name = 'Sarah Khan'   miles_flown = 900   membership_level = 'BASIC' )
+    ).
+
+    "Transformation using VALUE + FOR + COND
+    lt_vip_list = VALUE #(
+      FOR ls_passenger IN lt_passengers
+      WHERE ( miles_flown > 1000 )
+      (
+        name             = ls_passenger-name
+        miles_flown      = ls_passenger-miles_flown
+        membership_level = ls_passenger-membership_level
+
+        reward_status = COND #(
+          WHEN ls_passenger-miles_flown > 50000 THEN 'PLATINUM'
+          WHEN ls_passenger-miles_flown > 10000 THEN 'GOLD'
+          ELSE 'SILVER'
+        )
+      )
+    ).
+
+    out->write( 'VIP Passenger List' ).
+    out->write( lt_vip_list ).
+
+  ENDMETHOD.
+
+ENDCLASS.
